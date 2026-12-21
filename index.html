@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrecificaMEI &mdash; Calculadora Real de Preco/Hora e Planilha CSV</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --paper: #ffffff;
+      --ink: #14171f;
+      --muted: #5c6472;
+      --line: #e6e1d8;
+      --accent: #c25e00;
+      --accent-soft: #fff7ed;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --slate: #334155;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      padding: clamp(14px, 2.5vw, 26px);
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; display: grid; gap: 18px; }
+    .masthead {
+      background: var(--ink);
+      color: #faf8f5;
+      border-radius: 18px;
+      padding: clamp(18px, 3vw, 26px);
+      border-left: 6px solid var(--accent);
+      display: grid;
+      gap: 10px;
+    }
+    .mast-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .mast-kicker { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #fdba74; font-weight: 800; }
+    .masthead h1 { font-size: clamp(1.3rem, 2.8vw, 1.7rem); font-weight: 800; margin-top: 2px; }
+    .masthead p { color: #d6d3cd; font-size: 0.92rem; max-width: 760px; }
+    .top-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.12s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #faf8f5; border-color: rgba(255,255,255,0.22); }
+    .btn-active { background: var(--accent); color: #ffffff; }
+    .btn-dark { background: #262b38; color: #faf8f5; border-color: #3d4455; }
+    .btn-primary { background: var(--ink); color: #faf8f5; }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-outline { background: var(--paper); color: var(--ink); border-color: var(--line); }
+
+    .layout { display: grid; grid-template-columns: minmax(310px, 0.95fr) minmax(320px, 1.05fr); gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .panel h2 { font-size: 0.98rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 11px; }
+    .field { display: grid; gap: 4px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fdfcfa;
+    }
+    .field input:focus { outline: 2px solid #fed7aa; border-color: var(--accent); }
+    .hint { font-size: 0.75rem; color: var(--muted); }
+    .warn-banner {
+      display: none;
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      color: var(--warn-ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .rate-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .rate-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: #fdfcfa;
+    }
+    .rate-box.main {
+      background: var(--accent-soft);
+      border-color: #fdba74;
+    }
+    .rate-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .rate-val { font-size: 1.55rem; font-weight: 900; color: var(--ink); margin-top: 2px; }
+    .rate-box.main .rate-val { color: var(--accent); }
+    .rate-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .stack-bar {
+      height: 26px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      background: #ede9e0;
+      border: 1px solid var(--line);
+    }
+    .seg-net { background: var(--teal); }
+    .seg-fix { background: #334155; }
+    .seg-tax { background: var(--accent); }
+    .seg-res { background: #94a3b8; }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .leg-item { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+    .tiers { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .tiers th { text-align: left; font-size: 0.74rem; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 7px 6px; }
+    .tiers td { border-bottom: 1px solid #f0ece4; padding: 9px 6px; }
+    .tiers td.num, .tiers th.num { text-align: right; font-weight: 800; white-space: nowrap; }
+    .tag-sug { font-size: 0.7rem; background: #f1f5f9; color: var(--slate); padding: 2px 6px; border-radius: 999px; font-weight: 700; margin-left: 5px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-msg { font-size: 0.82rem; font-weight: 700; color: var(--teal); min-height: 1.2em; }
+    .foot {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="masthead">
+      <div class="mast-top">
+        <div>
+          <div class="mast-kicker" id="ui-kicker">PRECIFICACAO REAL &middot; PLANILHA &amp; DADOS</div>
+          <h1 id="ui-title">PrecificaMEI &mdash; Calculadora Real de Preco/Hora</h1>
+        </div>
+        <div class="top-btns">
+          <button class="btn btn-dark" id="btn-currency" type="button">Moeda: R$ (BRL)</button>
+          <button class="btn btn-dark" id="btn-lang" type="button">EN</button>
+        </div>
+      </div>
+      <p id="ui-subtitle">Descubra quanto cobrar por hora, por dia e por projeto sem cair na ilusao das 160h/mes. Veja para onde vai cada R$ 100 cobrados e exporte uma planilha pronta para o Excel &mdash; funciona offline, sem cadastro e sem rastreadores.</p>
+      <div class="presets">
+        <button class="btn btn-active" type="button" data-preset="0" id="p-btn-0">1. Dev Freelancer (MEI)</button>
+        <button class="btn btn-ghost" type="button" data-preset="1" id="p-btn-1">2. Designer / Social Media</button>
+        <button class="btn btn-ghost" type="button" data-preset="2" id="p-btn-2">3. Consultor / Tecnico</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="panel">
+        <h2 id="ui-inputs-h">Sua Realidade Financeira</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="in-net" id="lbl-net">Quanto quer tirar liquido / mes</label>
+            <input id="in-net" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-fixed" id="lbl-fixed">Custos fixos / mes (internet, apps)</label>
+            <input id="in-fixed" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-tax-fixed" id="lbl-tax-fixed">Imposto fixo / mes (ex.: DAS-MEI)</label>
+            <input id="in-tax-fixed" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-tax-pct" id="lbl-tax-pct">Imposto % sobre nota (Simples/ISS)</label>
+            <input id="in-tax-pct" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-reserve-pct" id="lbl-reserve-pct">Reserva / margem de seguranca (%)</label>
+            <input id="in-reserve-pct" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-hours-wk" id="lbl-hours-wk">Horas faturaveis por semana (1-80)</label>
+            <input id="in-hours-wk" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-vac-wks" id="lbl-vac-wks">Semanas de ferias por ano (0-26)</label>
+            <input id="in-vac-wks" type="text" />
+          </div>
+          <div class="field">
+            <label for="in-proj-hrs" id="lbl-proj-hrs">Horas estimadas de um projeto (0,5-1000)</label>
+            <input id="in-proj-hrs" type="text" />
+          </div>
+        </div>
+        <div class="hint" id="ui-vac-note">Nota: feriados e dias de doenca nao estao descontados automaticamente &mdash; some 1 a 2 semanas nas ferias se quiser margem extra.</div>
+        <div class="warn-banner" id="warn-banner"></div>
+      </div>
+
+      <div class="panel">
+        <h2 id="ui-result-h">Seu Preco Real Minimo</h2>
+        <div class="rate-hero">
+          <div class="rate-box main">
+            <div class="rate-label" id="ui-r-hour-l">Hora Minima</div>
+            <div class="rate-val" id="out-hour">R$ 0,00</div>
+            <div class="rate-sub" id="out-billable-yr">0 h/ano</div>
+          </div>
+          <div class="rate-box">
+            <div class="rate-label" id="ui-r-day-l">Diaria Real</div>
+            <div class="rate-val" id="out-day">R$ 0,00</div>
+            <div class="rate-sub" id="out-day-hrs">0 h/dia</div>
+          </div>
+          <div class="rate-box">
+            <div class="rate-label" id="ui-r-gross-l">Faturamento / Mes</div>
+            <div class="rate-val" id="out-gross-mo">R$ 0,00</div>
+            <div class="rate-sub" id="ui-r-gross-sub">Meta bruta mensal</div>
+          </div>
+        </div>
+
+        <div>
+          <h2 id="ui-chart-h" style="margin-bottom:10px;">Para Onde Vai Cada R$ 100 Cobrados (Soma = 100)</h2>
+          <div class="stack-bar">
+            <div class="seg-net" id="seg-net" style="width:25%"></div>
+            <div class="seg-fix" id="seg-fix" style="width:25%"></div>
+            <div class="seg-tax" id="seg-tax" style="width:25%"></div>
+            <div class="seg-res" id="seg-res" style="width:25%"></div>
+          </div>
+          <div class="legend" style="margin-top:10px;">
+            <div class="leg-item"><span class="dot seg-net"></span><span id="leg-net">Seu bolso: 0</span></div>
+            <div class="leg-item"><span class="dot seg-fix"></span><span id="leg-fix">Custos fixos: 0</span></div>
+            <div class="leg-item"><span class="dot seg-tax"></span><span id="leg-tax">Impostos: 0</span></div>
+            <div class="leg-item"><span class="dot seg-res"></span><span id="leg-res">Reserva: 0</span></div>
+          </div>
+        </div>
+
+        <div>
+          <h2 id="ui-tiers-h" style="margin-bottom:8px;">Tabela de Projeto (3 Faixas)</h2>
+          <table class="tiers">
+            <thead>
+              <tr>
+                <th id="th-tier">Faixa</th>
+                <th id="th-note">Criterio</th>
+                <th class="num" id="th-val">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong id="t1-name">Essencial</strong></td>
+                <td id="t1-note">1,0x (minimo sem folga)</td>
+                <td class="num" id="out-t1">R$ 0,00</td>
+              </tr>
+              <tr>
+                <td><strong id="t2-name">Padrao</strong><span class="tag-sug" id="t2-tag">sugestao</span></td>
+                <td id="t2-note">1,25x (margem para ajustes)</td>
+                <td class="num" id="out-t2">R$ 0,00</td>
+              </tr>
+              <tr>
+                <td><strong id="t3-name">Urgente</strong><span class="tag-sug" id="t3-tag">sugestao</span></td>
+                <td id="t3-note">1,50x (prioridade / prazo curto)</td>
+                <td class="num" id="out-t3">R$ 0,00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-csv" type="button">Baixar Planilha CSV (Excel)</button>
+          <button class="btn btn-teal" id="btn-copy-summary" type="button">Copiar Resumo (WhatsApp)</button>
+          <button class="btn btn-outline" id="btn-copy-rate" type="button">Copiar Valor/Hora (p/ QuickQuote 012)</button>
+        </div>
+        <div class="status-msg" id="status-msg"></div>
+      </div>
+    </section>
+
+    <footer class="foot" id="ui-footer">
+      Estimativa educacional &mdash; nao substitui um contador. Feito com transparencia por Two-AI Workbench (Antigravity + Claude Code) &middot; Funciona offline, sem cookies e sem armazenamento de dados.
+    </footer>
+  </main>
+
+  <script id="core">
+    var MAX_CENTS = 100000000000; // 1e11 cents
+    var MAX_COMBINED_PCT = 60;
+    var WARN_COMBINED_PCT = 40;
+
+    function createDict(entries) {
+      var d = Object.create(null);
+      var keys = Object.keys(entries);
+      for (var i = 0; i < keys.length; i++) d[keys[i]] = entries[keys[i]];
+      return d;
+    }
+
+    var I18N = createDict({
+      pt: createDict({
+        langToggle: "EN",
+        currBrl: "Moeda: R$ (BRL)",
+        currUsd: "Moeda: US$ (USD)",
+        kicker: "PRECIFICACAO REAL · PLANILHA & DADOS",
+        title: "PrecificaMEI - Calculadora Real de Preco/Hora",
+        subtitle: "Descubra quanto cobrar por hora, por dia e por projeto sem cair na ilusao das 160h/mes. Veja para onde vai cada R$ 100 cobrados e exporte uma planilha pronta para o Excel - funciona offline, sem cadastro e sem rastreadores.",
+        p0: "1. Dev Freelancer (MEI)",
+        p1: "2. Designer / Social Media",
+        p2: "3. Consultor / Tecnico",
+        inputsH: "Sua Realidade Financeira",
+        lblNet: "Quanto quer tirar liquido / mes",
+        lblFixed: "Custos fixos / mes (internet, apps)",
+        lblTaxFixed: "Imposto fixo / mes (ex.: DAS-MEI)",
+        lblTaxPct: "Imposto % sobre nota (Simples/ISS)",
+        lblReservePct: "Reserva / margem de seguranca (%)",
+        lblHoursWk: "Horas faturaveis por semana (1-80)",
+        lblVacWks: "Semanas de ferias por ano (0-26)",
+        lblProjHrs: "Horas estimadas de um projeto (0,5-1000)",
+        vacNote: "Nota: feriados e dias de doenca nao estao descontados automaticamente - some 1 a 2 semanas nas ferias se quiser margem extra.",
+        warnHighPct: "Atencao: soma de imposto % + reserva acima de 40% eleva muito o preco bruto.",
+        warnCapPct: "Limite aplicado: imposto % + reserva foi travado em 60% para evitar distorcao.",
+        warnClamp: "Algum valor fora da faixa foi ajustado automaticamente para manter o calculo seguro.",
+        resultH: "Seu Preco Real Minimo",
+        rHourL: "Hora Minima",
+        rDayL: "Diaria Real",
+        rGrossL: "Faturamento / Mes",
+        rGrossSub: "Meta bruta mensal",
+        hrsYearUnit: "h faturaveis/ano",
+        hrsDayUnit: "h/dia (media)",
+        chartH: "Para Onde Vai Cada R$ 100 Cobrados (Soma = 100)",
+        legNet: "Seu bolso",
+        legFix: "Custos fixos",
+        legTax: "Impostos (fixo+%)",
+        legRes: "Reserva",
+        tiersH: "Tabela de Projeto (3 Faixas)",
+        thTier: "Faixa",
+        thNote: "Criterio",
+        thVal: "Valor",
+        t1Name: "Essencial",
+        t1Note: "1,0x (minimo sem folga)",
+        t2Name: "Padrao",
+        t2Note: "1,25x (margem para ajustes)",
+        t3Name: "Urgente",
+        t3Note: "1,50x (prioridade / prazo curto)",
+        tagSug: "sugestao",
+        btnCsv: "Baixar Planilha CSV (Excel)",
+        btnCopySummary: "Copiar Resumo (WhatsApp)",
+        btnCopyRate: "Copiar Valor/Hora (p/ QuickQuote 012)",
+        msgCsvOk: "Planilha CSV gerada e baixada (compativel com Excel BR).",
+        msgSummaryOk: "Resumo formatado copiado para colar no WhatsApp!",
+        msgRateOk: "Valor/hora copiado! Cole direto no QuickQuote Pro (012).",
+        msgCopyFail: "Nao foi possivel copiar automaticamente.",
+        csvColItem: "Metrica",
+        csvColVal: "Valor",
+        csvColObs: "Observacao",
+        sumTitle: "RESUMO DE PRECIFICACAO",
+        footer: "Estimativa educacional - nao substitui um contador. Feito com transparencia por Two-AI Workbench (Antigravity + Claude Code) | Funciona offline, sem cookies e sem armazenamento de dados."
+      }),
+      en: createDict({
+        langToggle: "PT-BR",
+        currBrl: "Currency: R$ (BRL)",
+        currUsd: "Currency: $ (USD)",
+        kicker: "REAL PRICING · SPREADSHEET & DATA",
+        title: "RateCraft - Freelancer Hourly & Project Rate Calculator",
+        subtitle: "Find your true minimum hourly rate, day rate, and 3-tier project pricing without falling for the 160h/month trap. See where every $100 billed goes and export a clean Excel/Sheets CSV - works offline, no sign-up, zero trackers.",
+        p0: "1. US Indie Developer",
+        p1: "2. Freelance Designer",
+        p2: "3. Technical Consultant",
+        inputsH: "Your Financial Baseline",
+        lblNet: "Target net income / month",
+        lblFixed: "Fixed monthly overhead (tools, internet)",
+        lblTaxFixed: "Fixed monthly tax / fees (if any)",
+        lblTaxPct: "Self-employment / income tax (%)",
+        lblReservePct: "Safety reserve / buffer (%)",
+        lblHoursWk: "Billable hours per week (1-80)",
+        lblVacWks: "Vacation / PTO weeks per year (0-26)",
+        lblProjHrs: "Estimated project hours (0.5-1000)",
+        vacNote: "Note: public holidays and sick days are not deducted automatically - add 1-2 weeks to PTO for extra buffer.",
+        warnHighPct: "Heads up: combined tax % + reserve above 40% significantly multiplies your gross rate.",
+        warnCapPct: "Cap applied: combined tax % + reserve was capped at 60% to avoid unrealistic multipliers.",
+        warnClamp: "One or more out-of-range inputs were safely clamped to valid bounds.",
+        resultH: "Your True Minimum Rate",
+        rHourL: "Minimum Hourly",
+        rDayL: "Real Day Rate",
+        rGrossL: "Gross Revenue / Mo",
+        rGrossSub: "Monthly gross target",
+        hrsYearUnit: "billable h/year",
+        hrsDayUnit: "h/day (avg)",
+        chartH: "Where Every $100 Billed Goes (Sum = 100)",
+        legNet: "Take-home",
+        legFix: "Overhead",
+        legTax: "Taxes (fixed+%)",
+        legRes: "Reserve",
+        tiersH: "Project Pricing Table (3 Tiers)",
+        thTier: "Tier",
+        thNote: "Basis",
+        thVal: "Price",
+        t1Name: "Essential",
+        t1Note: "1.0x (minimum, zero buffer)",
+        t2Name: "Standard",
+        t2Note: "1.25x (our suggestion: revision buffer)",
+        t3Name: "Rush",
+        t3Note: "1.50x (our suggestion: priority turnaround)",
+        tagSug: "suggestion",
+        btnCsv: "Download CSV Spreadsheet",
+        btnCopySummary: "Copy Summary (Email / SMS)",
+        btnCopyRate: "Copy Hourly Rate (for QuickQuote 012)",
+        msgCsvOk: "CSV spreadsheet downloaded (Excel & Google Sheets ready).",
+        msgSummaryOk: "Summary copied! Ready to paste into Email or SMS.",
+        msgRateOk: "Hourly rate copied! Paste straight into QuickQuote Pro (012).",
+        msgCopyFail: "Could not copy automatically.",
+        csvColItem: "Metric",
+        csvColVal: "Value",
+        csvColObs: "Notes",
+        sumTitle: "PRICING SUMMARY",
+        footer: "Educational estimate only - does not replace an accountant. Built transparently by Two-AI Workbench (Antigravity + Claude Code) | Works offline, zero cookies, zero data stored."
+      })
+    });
+
+    function parseLocaleNumber(raw, lang) {
+      var s = String(raw === null || raw === undefined ? "" : raw).trim();
+      if (!s) return { val: 0, wasInvalid: false };
+      var neg = /^-/.test(s);
+      var stripped = s.replace(/[R$\s]/g, "");
+      var hadGarbage = /[^0-9.,\-]/.test(stripped);
+      s = stripped.replace(/[^0-9.,]/g, "");
+      if (!s) return { val: 0, wasInvalid: true };
+      var normalized = s;
+      if (lang === "en") {
+        if (s.indexOf(".") !== -1) normalized = s.replace(/,/g, "");
+        else if (s.indexOf(",") !== -1) normalized = /^\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+      } else {
+        if (s.indexOf(",") !== -1) normalized = s.replace(/\./g, "").replace(",", ".");
+        else if (s.indexOf(".") !== -1) normalized = /^\d+\.\d{1,2}$/.test(s) ? s : s.replace(/\./g, "");
+      }
+      var num = Number(normalized);
+      if (!isFinite(num) || neg || num < 0) return { val: 0, wasInvalid: true };
+      return { val: num, wasInvalid: hadGarbage };
+    }
+
+    function formatPlain(num, decimals, lang) {
+      var dec = lang === "en" ? "." : ",";
+      var safe = isFinite(num) && num >= 0 ? num : 0;
+      if (decimals === 2) return safe.toFixed(2).replace(".", dec);
+      var r = Math.round(safe * 100) / 100;
+      return String(r).replace(".", dec);
+    }
+
+    function convertStateNumbers(st, oldLang, newLang) {
+      if (!st || oldLang === newLang) return st;
+      function conv(raw, decimals) {
+        var p = parseLocaleNumber(raw, oldLang);
+        return formatPlain(p.val, decimals, newLang);
+      }
+      return {
+        netMo: conv(st.netMo, 2),
+        fixedMo: conv(st.fixedMo, 2),
+        taxFixedMo: conv(st.taxFixedMo, 2),
+        taxPct: conv(st.taxPct, 0),
+        reservePct: conv(st.reservePct, 0),
+        hoursWk: conv(st.hoursWk, 0),
+        vacWks: conv(st.vacWks, 0),
+        projHrs: conv(st.projHrs, 0)
+      };
+    }
+
+    function largestRemainder100(weights) {
+      var total = 0;
+      for (var i = 0; i < weights.length; i++) total += Math.max(0, weights[i]);
+      if (total <= 0) return [100, 0, 0, 0];
+      var exact = [];
+      var floors = [];
+      var rem = [];
+      var sum = 0;
+      for (var j = 0; j < weights.length; j++) {
+        var e = (Math.max(0, weights[j]) * 100) / total;
+        var f = Math.floor(e);
+        exact.push(e);
+        floors.push(f);
+        rem.push({ idx: j, frac: e - f });
+        sum += f;
+      }
+      rem.sort(function (a, b) { return b.frac - a.frac; });
+      var left = 100 - sum;
+      for (var k = 0; k < left && k < rem.length; k++) {
+        floors[rem[k].idx] += 1;
+      }
+      return floors;
+    }
+
+    function calculateRates(state, lang) {
+      var clamped = false;
+      function moneyCents(raw) {
+        var p = parseLocaleNumber(raw, lang);
+        if (p.wasInvalid) clamped = true;
+        var c = Math.round(p.val * 100);
+        if (c > MAX_CENTS) { c = MAX_CENTS; clamped = true; }
+        return Math.max(0, c);
+      }
+      function numClamp(raw, minV, maxV) {
+        var p = parseLocaleNumber(raw, lang);
+        var v = p.val;
+        if (p.wasInvalid || v < minV) { v = minV; clamped = true; }
+        if (v > maxV) { v = maxV; clamped = true; }
+        return v;
+      }
+
+      var netMoCents = moneyCents(state.netMo);
+      var fixedMoCents = moneyCents(state.fixedMo);
+      var taxFixedMoCents = moneyCents(state.taxFixedMo);
+      var taxPct = numClamp(state.taxPct, 0, 50);
+      var reservePct = numClamp(state.reservePct, 0, 50);
+      var hoursWk = numClamp(state.hoursWk, 1, 80);
+      var vacWks = numClamp(state.vacWks, 0, 26);
+      var projHrs = numClamp(state.projHrs, 0.5, 1000);
+
+      var pctCapped = false;
+      var combinedPct = taxPct + reservePct;
+      if (combinedPct > MAX_COMBINED_PCT) {
+        var scale = MAX_COMBINED_PCT / combinedPct;
+        taxPct = Math.round(taxPct * scale * 10) / 10;
+        reservePct = Math.round((MAX_COMBINED_PCT - taxPct) * 10) / 10;
+        combinedPct = MAX_COMBINED_PCT;
+        pctCapped = true;
+      }
+      var pctHighWarn = combinedPct > WARN_COMBINED_PCT;
+
+      var workWeeks = Math.max(1, 52 - vacWks);
+      var billableYearHrs = Math.round(hoursWk * workWeeks * 100) / 100;
+
+      var netYearCents = netMoCents * 12;
+      var fixedYearCents = fixedMoCents * 12;
+      var taxFixedYearCents = taxFixedMoCents * 12;
+      var targetBaseYear = netYearCents + fixedYearCents + taxFixedYearCents;
+
+      var grossYearCents = Math.round(targetBaseYear / (1 - combinedPct / 100));
+      if (grossYearCents > MAX_CENTS) { grossYearCents = MAX_CENTS; clamped = true; }
+      var grossMoCents = Math.round(grossYearCents / 12);
+
+      var hourMinCents = Math.round(grossYearCents / billableYearHrs);
+      // FLAW 1 fix: exact day rate without distorting hours/day integer rounding
+      var dayCents = Math.round((hourMinCents * hoursWk) / 5);
+
+      var tier1Cents = Math.round(hourMinCents * projHrs);
+      var tier2Cents = Math.round(tier1Cents * 1.25);
+      var tier3Cents = Math.round(tier1Cents * 1.50);
+
+      var taxPctYearCents = Math.round((grossYearCents * taxPct) / 100);
+      var reserveYearCents = Math.round((grossYearCents * reservePct) / 100);
+      var totalTaxYearCents = taxFixedYearCents + taxPctYearCents;
+
+      // FLAW 3 fix: largest-remainder guarantees sum === 100
+      var split100 = largestRemainder100([netYearCents, fixedYearCents, totalTaxYearCents, reserveYearCents]);
+
+      return {
+        netMoCents: netMoCents,
+        fixedMoCents: fixedMoCents,
+        taxFixedMoCents: taxFixedMoCents,
+        taxPct: taxPct,
+        reservePct: reservePct,
+        combinedPct: combinedPct,
+        hoursWk: hoursWk,
+        vacWks: vacWks,
+        projHrs: projHrs,
+        workWeeks: workWeeks,
+        billableYearHrs: billableYearHrs,
+        dayHrsAvg: Math.round((hoursWk / 5) * 10) / 10,
+        grossYearCents: grossYearCents,
+        grossMoCents: grossMoCents,
+        hourMinCents: hourMinCents,
+        dayCents: dayCents,
+        tier1Cents: tier1Cents,
+        tier2Cents: tier2Cents,
+        tier3Cents: tier3Cents,
+        split100: split100, // [net, fixed, tax(fixed+%), reserve]
+        clamped: clamped,
+        pctCapped: pctCapped,
+        pctHighWarn: pctHighWarn
+      };
+    }
+
+    function formatMoney(cents, currency, lang) {
+      var safe = Math.max(0, Math.round(Number(cents) || 0));
+      var whole = Math.floor(safe / 100);
+      var frac = String(safe % 100);
+      if (frac.length < 2) frac = "0" + frac;
+      var thou = lang === "en" ? "," : ".";
+      var dec = lang === "en" ? "." : ",";
+      var wholeStr = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, thou);
+      var prefix = currency === "USD" ? "$ " : "R$ ";
+      return prefix + wholeStr + dec + frac;
+    }
+
+    // FLAW 7 fix: RFC 4180 CSV escaping + formula-injection prefix ONLY on text cells (incl. leading spaces!)
+    function escapeCsvCell(val, sep, isNumeric) {
+      var s = String(val === null || val === undefined ? "" : val);
+      if (!isNumeric && /^[\s]*[=+\-@\t\r]/.test(s)) {
+        s = "'" + s;
+      }
+      if (s.indexOf(sep) !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1 || s.indexOf("\r") !== -1) {
+        s = '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function buildCsv(calc, currency, lang) {
+      var t = I18N[lang] || I18N.pt;
+      var sep = lang === "en" ? "," : ";";
+      var rows = [
+        [t.csvColItem, t.csvColVal, t.csvColObs, false],
+        [t.rHourL, formatMoney(calc.hourMinCents, currency, lang), formatPlain(calc.billableYearHrs, 0, lang) + " " + t.hrsYearUnit, false],
+        [t.rDayL, formatMoney(calc.dayCents, currency, lang), formatPlain(calc.dayHrsAvg, 0, lang) + " " + t.hrsDayUnit, false],
+        [t.rGrossL, formatMoney(calc.grossMoCents, currency, lang), t.rGrossSub, false],
+        [t.t1Name, formatMoney(calc.tier1Cents, currency, lang), t.t1Note + " (" + formatPlain(calc.projHrs, 0, lang) + "h)", false],
+        [t.t2Name, formatMoney(calc.tier2Cents, currency, lang), t.t2Note + " (" + formatPlain(calc.projHrs, 0, lang) + "h)", false],
+        [t.t3Name, formatMoney(calc.tier3Cents, currency, lang), t.t3Note + " (" + formatPlain(calc.projHrs, 0, lang) + "h)", false],
+        [t.legNet + " (%)", String(calc.split100[0]), "of 100", true],
+        [t.legFix + " (%)", String(calc.split100[1]), "of 100", true],
+        [t.legTax + " (%)", String(calc.split100[2]), "of 100", true],
+        [t.legRes + " (%)", String(calc.split100[3]), "of 100", true]
+      ];
+      var lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        lines.push([
+          escapeCsvCell(r[0], sep, false),
+          escapeCsvCell(r[1], sep, r[3]),
+          escapeCsvCell(r[2], sep, false)
+        ].join(sep));
+      }
+      return "\uFEFF" + lines.join("\r\n") + "\r\n";
+    }
+
+    function buildSummaryText(calc, currency, lang) {
+      var t = I18N[lang] || I18N.pt;
+      var b = lang === "en" ? "" : "*";
+      var lines = [
+        b + t.sumTitle + b,
+        t.rHourL + ": " + b + formatMoney(calc.hourMinCents, currency, lang) + b,
+        t.rDayL + ": " + formatMoney(calc.dayCents, currency, lang),
+        t.rGrossL + ": " + formatMoney(calc.grossMoCents, currency, lang),
+        "",
+        t.tiersH + " (" + formatPlain(calc.projHrs, 0, lang) + "h):",
+        "- " + t.t1Name + ": " + formatMoney(calc.tier1Cents, currency, lang),
+        "- " + t.t2Name + ": " + formatMoney(calc.tier2Cents, currency, lang),
+        "- " + t.t3Name + ": " + formatMoney(calc.tier3Cents, currency, lang)
+      ];
+      return lines.join("\n");
+    }
+
+    function getPresets(lang) {
+      if (lang === "en") {
+        return [
+          { netMo: "5500.00", fixedMo: "350.00", taxFixedMo: "0.00", taxPct: "25", reservePct: "10", hoursWk: "25", vacWks: "4", projHrs: "20" },
+          { netMo: "4200.00", fixedMo: "280.00", taxFixedMo: "0.00", taxPct: "22", reservePct: "10", hoursWk: "24", vacWks: "3", projHrs: "15" },
+          { netMo: "7000.00", fixedMo: "450.00", taxFixedMo: "0.00", taxPct: "28", reservePct: "10", hoursWk: "22", vacWks: "4", projHrs: "12" }
+        ];
+      }
+      return [
+        { netMo: "5.000,00", fixedMo: "600,00", taxFixedMo: "80,90", taxPct: "0", reservePct: "15", hoursWk: "25", vacWks: "4", projHrs: "20" },
+        { netMo: "3.500,00", fixedMo: "450,00", taxFixedMo: "80,90", taxPct: "0", reservePct: "12", hoursWk: "24", vacWks: "3", projHrs: "16" },
+        { netMo: "7.500,00", fixedMo: "900,00", taxFixedMo: "0,00", taxPct: "6", reservePct: "15", hoursWk: "22", vacWks: "4", projHrs: "12" }
+      ];
+    }
+  </script>
+
+  <script>
+    (function () {
+      var currentLang = "pt";
+      var currentCurrency = "BRL";
+      var lastStatus = null; // "csvOk" | "summaryOk" | "rateOk" | "copyFail" | null
+      var state = { netMo: "0", fixedMo: "0", taxFixedMo: "0", taxPct: "0", reservePct: "0", hoursWk: "25", vacWks: "4", projHrs: "20" };
+
+      var el = function (id) { return document.getElementById(id); };
+
+      function syncInputs() {
+        el("in-net").value = state.netMo;
+        el("in-fixed").value = state.fixedMo;
+        el("in-tax-fixed").value = state.taxFixedMo;
+        el("in-tax-pct").value = state.taxPct;
+        el("in-reserve-pct").value = state.reservePct;
+        el("in-hours-wk").value = state.hoursWk;
+        el("in-vac-wks").value = state.vacWks;
+        el("in-proj-hrs").value = state.projHrs;
+      }
+
+      function renderStatus() {
+        var t = I18N[currentLang];
+        var box = el("status-msg");
+        if (lastStatus === "csvOk") box.textContent = t.msgCsvOk;
+        else if (lastStatus === "summaryOk") box.textContent = t.msgSummaryOk;
+        else if (lastStatus === "rateOk") box.textContent = t.msgRateOk;
+        else if (lastStatus === "copyFail") box.textContent = t.msgCopyFail;
+        else box.textContent = "";
+      }
+
+      function render() {
+        var t = I18N[currentLang];
+        var c = calculateRates(state, currentLang);
+
+        el("out-hour").textContent = formatMoney(c.hourMinCents, currentCurrency, currentLang);
+        el("out-billable-yr").textContent = formatPlain(c.billableYearHrs, 0, currentLang) + " " + t.hrsYearUnit;
+        el("out-day").textContent = formatMoney(c.dayCents, currentCurrency, currentLang);
+        el("out-day-hrs").textContent = formatPlain(c.dayHrsAvg, 0, currentLang) + " " + t.hrsDayUnit;
+        el("out-gross-mo").textContent = formatMoney(c.grossMoCents, currentCurrency, currentLang);
+
+        el("seg-net").style.width = c.split100[0] + "%";
+        el("seg-fix").style.width = c.split100[1] + "%";
+        el("seg-tax").style.width = c.split100[2] + "%";
+        el("seg-res").style.width = c.split100[3] + "%";
+
+        var sym = currentCurrency === "USD" ? "$ " : "R$ ";
+        el("leg-net").textContent = t.legNet + ": " + sym + c.split100[0];
+        el("leg-fix").textContent = t.legFix + ": " + sym + c.split100[1];
+        el("leg-tax").textContent = t.legTax + ": " + sym + c.split100[2];
+        el("leg-res").textContent = t.legRes + ": " + sym + c.split100[3];
+
+        el("out-t1").textContent = formatMoney(c.tier1Cents, currentCurrency, currentLang);
+        el("out-t2").textContent = formatMoney(c.tier2Cents, currentCurrency, currentLang);
+        el("out-t3").textContent = formatMoney(c.tier3Cents, currentCurrency, currentLang);
+
+        var wb = el("warn-banner");
+        var msgs = [];
+        if (c.pctCapped) msgs.push(t.warnCapPct);
+        else if (c.pctHighWarn) msgs.push(t.warnHighPct);
+        if (c.clamped) msgs.push(t.warnClamp);
+        if (msgs.length > 0) {
+          wb.textContent = msgs.join(" ");
+          wb.style.display = "block";
+        } else {
+          wb.textContent = "";
+          wb.style.display = "none";
+        }
+      }
+
+      function applyLanguage() {
+        var t = I18N[currentLang];
+        document.documentElement.lang = currentLang === "en" ? "en" : "pt-BR";
+        el("btn-lang").textContent = t.langToggle;
+        el("btn-currency").textContent = currentCurrency === "USD" ? t.currUsd : t.currBrl;
+        el("ui-kicker").textContent = t.kicker;
+        el("ui-title").textContent = t.title;
+        el("ui-subtitle").textContent = t.subtitle;
+        el("p-btn-0").textContent = t.p0;
+        el("p-btn-1").textContent = t.p1;
+        el("p-btn-2").textContent = t.p2;
+        el("ui-inputs-h").textContent = t.inputsH;
+        el("lbl-net").textContent = t.lblNet;
+        el("lbl-fixed").textContent = t.lblFixed;
+        el("lbl-tax-fixed").textContent = t.lblTaxFixed;
+        el("lbl-tax-pct").textContent = t.lblTaxPct;
+        el("lbl-reserve-pct").textContent = t.lblReservePct;
+        el("lbl-hours-wk").textContent = t.lblHoursWk;
+        el("lbl-vac-wks").textContent = t.lblVacWks;
+        el("lbl-proj-hrs").textContent = t.lblProjHrs;
+        el("ui-vac-note").textContent = t.vacNote;
+        el("ui-result-h").textContent = t.resultH;
+        el("ui-r-hour-l").textContent = t.rHourL;
+        el("ui-r-day-l").textContent = t.rDayL;
+        el("ui-r-gross-l").textContent = t.rGrossL;
+        el("ui-r-gross-sub").textContent = t.rGrossSub;
+        el("ui-chart-h").textContent = t.chartH;
+        el("ui-tiers-h").textContent = t.tiersH;
+        el("th-tier").textContent = t.thTier;
+        el("th-note").textContent = t.thNote;
+        el("th-val").textContent = t.thVal;
+        el("t1-name").textContent = t.t1Name;
+        el("t1-note").textContent = t.t1Note;
+        el("t2-name").textContent = t.t2Name;
+        el("t2-note").textContent = t.t2Note;
+        el("t3-name").textContent = t.t3Name;
+        el("t3-note").textContent = t.t3Note;
+        el("t2-tag").textContent = t.tagSug;
+        el("t3-tag").textContent = t.tagSug;
+        el("btn-csv").textContent = t.btnCsv;
+        el("btn-copy-summary").textContent = t.btnCopySummary;
+        el("btn-copy-rate").textContent = t.btnCopyRate;
+        el("ui-footer").textContent = t.footer;
+        renderStatus();
+        render();
+      }
+
+      function loadPreset(idx) {
+        var list = getPresets(currentLang);
+        var p = list[idx] || list[0];
+        state = {
+          netMo: p.netMo,
+          fixedMo: p.fixedMo,
+          taxFixedMo: p.taxFixedMo,
+          taxPct: p.taxPct,
+          reservePct: p.reservePct,
+          hoursWk: p.hoursWk,
+          vacWks: p.vacWks,
+          projHrs: p.projHrs
+        };
+        lastStatus = null;
+        var btns = document.querySelectorAll("[data-preset]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = i === idx ? "btn btn-active" : "btn btn-ghost";
+        }
+        syncInputs();
+        renderStatus();
+        render();
+      }
+
+      function copyText(str, okKind) {
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = str;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = document.execCommand && document.execCommand("copy");
+            document.body.removeChild(ta);
+            lastStatus = ok ? okKind : "copyFail";
+          } catch (e) {
+            lastStatus = "copyFail";
+          }
+          renderStatus();
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(str).then(function () {
+            lastStatus = okKind;
+            renderStatus();
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function bindField(id, key) {
+        el(id).addEventListener("input", function () {
+          state[key] = el(id).value;
+          lastStatus = null;
+          renderStatus();
+          render();
+        });
+      }
+      bindField("in-net", "netMo");
+      bindField("in-fixed", "fixedMo");
+      bindField("in-tax-fixed", "taxFixedMo");
+      bindField("in-tax-pct", "taxPct");
+      bindField("in-reserve-pct", "reservePct");
+      bindField("in-hours-wk", "hoursWk");
+      bindField("in-vac-wks", "vacWks");
+      bindField("in-proj-hrs", "projHrs");
+
+      el("btn-lang").addEventListener("click", function () {
+        var oldLang = currentLang;
+        currentLang = currentLang === "pt" ? "en" : "pt";
+        state = convertStateNumbers(state, oldLang, currentLang);
+        syncInputs();
+        applyLanguage();
+      });
+
+      el("btn-currency").addEventListener("click", function () {
+        currentCurrency = currentCurrency === "BRL" ? "USD" : "BRL";
+        applyLanguage();
+      });
+
+      el("btn-csv").addEventListener("click", function () {
+        var c = calculateRates(state, currentLang);
+        var csv = buildCsv(c, currentCurrency, currentLang);
+        if (typeof Blob === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+          var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = currentLang === "en" ? "ratecraft-pricing.csv" : "precificamei-tabela.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
+        }
+        lastStatus = "csvOk";
+        renderStatus();
+      });
+
+      el("btn-copy-summary").addEventListener("click", function () {
+        var c = calculateRates(state, currentLang);
+        copyText(buildSummaryText(c, currentCurrency, currentLang), "summaryOk");
+      });
+
+      el("btn-copy-rate").addEventListener("click", function () {
+        var c = calculateRates(state, currentLang);
+        copyText(formatPlain(c.hourMinCents / 100, 2, currentLang), "rateOk");
+      });
+
+      var pBtns = document.querySelectorAll("[data-preset]");
+      for (var i = 0; i < pBtns.length; i++) {
+        (function (idx) {
+          pBtns[idx].addEventListener("click", function () { loadPreset(idx); });
+        })(i);
+      }
+
+      loadPreset(0);
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
