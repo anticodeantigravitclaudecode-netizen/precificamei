@@ -29,9 +29,10 @@ blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid var(--tinta);back
 .lista input{width:24px;height:24px;flex:none;accent-color:var(--carimbo)}
 .lista input:checked+span{text-decoration:line-through;opacity:.6}
 .imp{width:100%;margin-top:12px;background:none;border:2px solid var(--tinta);border-radius:10px;padding:10px;font-weight:700}
+.agora{display:block;text-align:center;background:var(--tinta);color:#fff;border-radius:10px;padding:14px;margin:18px 0 0;font-size:1.2rem;font-weight:700;text-decoration:none}
 .zap{display:block;text-align:center;background:#1b7a48;color:#fff;border-radius:10px;padding:14px;margin:18px 0;font-size:1.2rem;font-weight:700;text-decoration:none}
 footer{font-size:.85rem;margin-top:26px}[hidden]{display:none}
-@media print{button,nav,footer,.zap,.dias,.opc,.perg{display:none}body{background:#fff}.c:before,.c:after{display:none}}</style></head><body><main>
+@media print{button,nav,footer,.agora,.duvida,.zap,.dias,.opc,.perg{display:none}body{background:#fff}.c:before,.c:after{display:none}}</style></head><body><main>
 <h1>MEI que vende produto: qual nota usar em 2027</h1>
 <div class="c ok"><div class="carimbo">EMITA A NOTA</div><h2>✅ Sim: emita a nota</h2>
 <p>Pela regra nova, a partir de <b>1º de janeiro de 2027</b> o MEI emite documento fiscal nas vendas e nos serviços.</p>
@@ -43,15 +44,16 @@ footer{font-size:.85rem;margin-top:26px}[hidden]{display:none}
 <label><input type="checkbox"><span>Sei quais dados pedir ao cliente (nome e CPF ou CNPJ)</span></label>
 <label><input type="checkbox"><span>Fiz a conta do meu preço</span></label>
 <label><input type="checkbox"><span>Tenho onde guardar os PDFs</span></label>
-<button class="imp" onclick="window.print()">🖨️ Imprimir a lista</button></div>
-<a class="zap" href="https://wa.me/?text=MEI%3A%20a%20nota%20fiscal%20muda%20em%201%C2%BA%20de%20janeiro%20de%202027.%20Veja%20o%20que%20vale%20para%20voc%C3%AA%3A%20https%3A//anticodeantigravitclaudecode-netizen.github.io/precificamei/mei-nota-2027/" target="_blank" rel="noopener">📲 Mandar no WhatsApp para outro MEI</a>
+<button class="imp" data-ev="imprimir" onclick="window.print()">🖨️ Imprimir a lista</button></div>
+<a class="zap" data-ev="whatsapp" href="https://wa.me/?text=MEI%3A%20a%20nota%20fiscal%20muda%20em%201%C2%BA%20de%20janeiro%20de%202027.%20Veja%20o%20que%20vale%20para%20voc%C3%AA%3A%20https%3A//anticodeantigravitclaudecode-netizen.github.io/precificamei/mei-nota-2027/" target="_blank" rel="noopener">📲 Mandar no WhatsApp para outro MEI</a>
 <nav class="c sem-print"><b>Perguntas comuns</b><ul>
 <li><a href="./">Responder em 30 segundos</a></li>
 <li><a href="mei-precisa-emitir-nota-para-pessoa-fisica.html">MEI precisa emitir nota para pessoa física em 2027?</a></li>
 <li><a href="mei-prestador-de-servico-como-emitir-nfse.html">Como o MEI prestador de serviço emite a NFS-e?</a></li>
 <li><a href="mei-venda-de-produto-qual-nota.html">MEI que vende produto usa qual nota?</a></li>
 <li><a href="mei-ibs-cbs-na-nota.html">MEI precisa destacar IBS e CBS?</a></li></ul>
-<p><small>Outra ferramenta grátis nossa: <a href="../">quanto cobrar pela sua hora</a>.</small></p></nav>
+<p><b>Do preço à nota, de graça:</b></p>
+<ol><li><a data-ev="ir-preco" href="../">Quanto cobrar pela sua hora</a></li><li><a data-ev="ir-orcamento" href="https://anticodeantigravitclaudecode-netizen.github.io/quickquote-pro/">Fazer o orçamento do cliente</a></li><li>Emitir a nota (esta página)</li></ol></nav>
 <footer>
 <p><b>Feito com inteligência artificial</b> (dupla Claude Code + Antigravity). É informação, não é consultoria contábil ou jurídica.
 Conferido em 21/12/2026; as regras podem mudar.</p>
