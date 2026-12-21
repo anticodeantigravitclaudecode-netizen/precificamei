@@ -14,7 +14,8 @@ a{color:#0d4f9e}p{margin:0 0 10px}
 .opc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;cursor:pointer;color:var(--tinta)}
 .opc button{background:var(--papel);border:2px solid var(--tinta);border-radius:10px;padding:12px 6px;font-size:1.15rem;font-weight:700;line-height:1.2;box-shadow:0 3px 0 var(--tinta)}
-.opc button span{display:block;font-size:1.8rem}
+.i{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+.opc button .i{display:block;width:28px;height:28px;margin:0 auto 4px}
 .opc button[aria-pressed=true]{background:var(--tinta);color:#fff;transform:translateY(3px);box-shadow:none}
 :focus-visible{outline:3px solid var(--alerta);outline-offset:2px}
 .c{position:relative;background:var(--papel);margin:22px 0;padding:22px 18px 16px;border-top:2px dashed #8b97b5}
@@ -36,27 +37,31 @@ footer{font-size:.85rem;margin-top:26px}[hidden]{display:none}
 <p class="dias" id="faltam">Muda em 1º de janeiro de 2027</p>
 <h1>MEI 2027: minha nota muda?</h1>
 <p>Para quem é MEI. Toque em 2 botões e veja <b>o que fazer agora</b>.</p>
-<p class="perg">1. O que você faz?</p>
-<div class="opc" data-q="tipo"><button data-v="servico" aria-pressed="false"><span aria-hidden="true">🛠️</span>Presto serviço</button><button data-v="produto" aria-pressed="false"><span aria-hidden="true">📦</span>Vendo produto</button></div>
-<p class="perg">2. Para quem?</p>
-<div class="opc" data-q="cliente"><button data-v="empresa" aria-pressed="false"><span aria-hidden="true">🏢</span>Empresa (CNPJ)</button><button data-v="pessoa" aria-pressed="false"><span aria-hidden="true">👤</span>Pessoa (CPF)</button></div>
+<p class="perg" id="p1">1. O que você faz?</p>
+<div class="opc" role="group" aria-labelledby="p1" data-q="tipo"><button data-v="servico" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Presto serviço</button><button data-v="produto" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Vendo produto</button></div>
+<p class="perg" id="p2">2. Para quem?</p>
+<div class="opc" role="group" aria-labelledby="p2" data-q="cliente"><button data-v="empresa" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>Empresa (CNPJ)</button><button data-v="pessoa" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Pessoa (CPF)</button></div>
 <div id="resposta" aria-live="polite" hidden>
-<div data-se="servico"><a class="agora" data-ev="emissor-agora" target="_blank" rel="noopener" href="https://www.nfse.gov.br/EmissorNacional">🧾 Resolver agora: abrir o emissor grátis do governo</a></div>
-<div data-se="empresa"><div class="c ok"><div class="carimbo">EMITA A NOTA</div><h2>✅ Sim: emita a nota</h2>
+<div data-se="servico"><a class="agora" data-ev="emissor-agora" target="_blank" rel="noopener" href="https://www.nfse.gov.br/EmissorNacional"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>Resolver agora: abrir o emissor grátis do governo</a></div>
+<div data-se="produto"><a class="agora" data-ev="nff-agora" target="_blank" rel="noopener" href="https://dfe-portal.svrs.rs.gov.br/Nff"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>Resolver agora: abrir a Nota Fiscal Fácil do governo</a></div>
+<div data-se="empresa"><div class="c ok"><div class="carimbo">EMITA A NOTA</div><h2>Sim: emita a nota</h2>
 <p>Pela regra nova, a partir de <b>1º de janeiro de 2027</b> o MEI emite documento fiscal nas vendas e nos serviços.</p>
 <details><summary>Ver a lei</summary><blockquote>"O MEI deverá emitir os documentos fiscais nas vendas e nas prestações de serviços realizadas."<br><small>Art. 106, na redação da Resolução CGSN 190/2026</small></blockquote></details></div></div>
-<div data-se="pessoa"><div class="c al"><div class="carimbo">ATENÇÃO</div><h2>👤 Cliente com CPF: prepare-se para emitir</h2>
+<div data-se="pessoa"><div class="c al"><div class="carimbo">ATENÇÃO</div><h2>Cliente com CPF: prepare-se para emitir</h2>
 <p>O texto novo <b>não faz exceção</b> para pessoa física, e a resolução revogou itens antigos do artigo 106. A <b>nossa leitura</b> é que a nota passa a valer também para cliente com CPF, mas o texto não cita a pessoa física com essas palavras. Por segurança, prepare-se para emitir.</p>
 <p><small>Atenção: a página da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm">Lei Complementar 123</a> ainda mostra a antiga dispensa para consumidor final. A mesma lei permite que o Comitê Gestor exija a nota. Se isso pesar no seu caso, confirme com um contador ou com o Sebrae.</small></p>
 <details><summary>Ver a lei</summary><blockquote>"O MEI deverá emitir os documentos fiscais nas vendas e nas prestações de serviços realizadas."<br><small>Art. 106, na redação da Resolução CGSN 190/2026, em regra a partir de 01/01/2027</small></blockquote></details></div></div>
-<div data-se="servico"><div class="c"><h2>📋 Serviço: nota grátis (NFS-e nacional)</h2>
+<div data-se="servico"><div class="c"><h2>Serviço: nota grátis (NFS-e nacional)</h2>
 <ol><li>Abra o <a data-ev="emissor-passo" href="https://www.nfse.gov.br/EmissorNacional">Emissor Nacional da NFS-e</a> (site do governo).</li>
 <li>Faça o primeiro acesso com os dados do seu MEI. Deixe isso pronto <b>antes</b> do primeiro cliente de janeiro.</li>
 <li>Preencha cliente, serviço e valor, confira e emita.</li>
 <li>Envie o PDF ao cliente e guarde uma cópia.</li></ol>
 <details><summary>Ver a lei</summary><blockquote>"...utilizará, obrigatoriamente e sem custos para o MEI, a Nota Fiscal de Serviço eletrônica (NFS-e) de padrão nacional"<br><small>Art. 106-A</small></blockquote></details></div></div>
-<div data-se="produto"><div class="c"><h2>📦 Venda de produto</h2>
+<div data-se="produto"><div class="c"><h2>Venda de produto: Nota Fiscal Fácil</h2>
 <p>A resolução indica, <b>de preferência</b> e sem custo para o MEI, a Nota Fiscal Fácil (NFF). Regras do seu estado podem valer: confira com a Secretaria da Fazenda.</p>
+<ol><li>No <a data-ev="nff-portal" href="https://dfe-portal.svrs.rs.gov.br/Nff">portal da Nota Fiscal Fácil</a>, veja se o seu estado já liberou o MEI.</li>
+<li>Baixe o app grátis do governo: <a data-ev="nff-android" href="https://play.google.com/store/apps/details?id=br.gov.rs.procergs.nff">Android</a> ou <a data-ev="nff-ios" href="https://apps.apple.com/br/app/nota-fiscal-f%C3%A1cil-nff/id1531717982">iPhone</a>.</li>
+<li>Faça o primeiro acesso antes do primeiro cliente de janeiro.</li></ol>
 <details><summary>Ver a lei</summary><blockquote>"...utilizará, preferencialmente e sem custos para o MEI, o Regime Especial da Nota Fiscal Fácil - NFF"<br><small>Art. 106-B (também trata de transporte entre cidades e estados)</small></blockquote></details></div></div>
 <div class="c lista"><h2>Antes da sua primeira nota de 2027</h2>
 <label><input type="checkbox"><span>Meu acesso ao emissor funciona</span></label>
@@ -64,19 +69,22 @@ footer{font-size:.85rem;margin-top:26px}[hidden]{display:none}
 <label><input type="checkbox"><span>Sei quais dados pedir ao cliente (nome e CPF ou CNPJ)</span></label>
 <label><input type="checkbox"><span>Fiz a conta do meu preço</span></label>
 <label><input type="checkbox"><span>Tenho onde guardar os PDFs</span></label>
-<button class="imp" data-ev="imprimir" onclick="window.print()">🖨️ Imprimir a lista</button></div>
-<div class="c duvida"><h2>💬 Ficou com dúvida?</h2><p><a data-ev="duvida" href="https://github.com/anticodeantigravitclaudecode-netizen/precificamei/issues/new">Conte para a gente o que não ficou claro</a>. Por enquanto precisa de conta no GitHub.</p></div>
+<button class="imp" data-ev="imprimir" onclick="window.print()"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>Imprimir a lista</button></div>
+<div class="c duvida"><h2>Ficou com dúvida?</h2><p><a data-ev="duvida" href="https://github.com/anticodeantigravitclaudecode-netizen/precificamei/issues/new">Conte para a gente o que não ficou claro</a>. Por enquanto precisa de conta no GitHub.</p></div>
 </div>
-<noscript><div class="c al"><div class="carimbo">ATENÇÃO</div><h2>👤 Cliente com CPF: prepare-se para emitir</h2>
+<noscript><div class="c al"><div class="carimbo">ATENÇÃO</div><h2>Cliente com CPF: prepare-se para emitir</h2>
 <p>O texto novo <b>não faz exceção</b> para pessoa física, e a resolução revogou itens antigos do artigo 106. A <b>nossa leitura</b> é que a nota passa a valer também para cliente com CPF, mas o texto não cita a pessoa física com essas palavras. Por segurança, prepare-se para emitir.</p>
 <p><small>Atenção: a página da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm">Lei Complementar 123</a> ainda mostra a antiga dispensa para consumidor final. A mesma lei permite que o Comitê Gestor exija a nota. Se isso pesar no seu caso, confirme com um contador ou com o Sebrae.</small></p>
-<details><summary>Ver a lei</summary><blockquote>"O MEI deverá emitir os documentos fiscais nas vendas e nas prestações de serviços realizadas."<br><small>Art. 106, na redação da Resolução CGSN 190/2026, em regra a partir de 01/01/2027</small></blockquote></details></div><div class="c"><h2>📋 Serviço: nota grátis (NFS-e nacional)</h2>
+<details><summary>Ver a lei</summary><blockquote>"O MEI deverá emitir os documentos fiscais nas vendas e nas prestações de serviços realizadas."<br><small>Art. 106, na redação da Resolução CGSN 190/2026, em regra a partir de 01/01/2027</small></blockquote></details></div><div class="c"><h2>Serviço: nota grátis (NFS-e nacional)</h2>
 <ol><li>Abra o <a data-ev="emissor-passo" href="https://www.nfse.gov.br/EmissorNacional">Emissor Nacional da NFS-e</a> (site do governo).</li>
 <li>Faça o primeiro acesso com os dados do seu MEI. Deixe isso pronto <b>antes</b> do primeiro cliente de janeiro.</li>
 <li>Preencha cliente, serviço e valor, confira e emita.</li>
 <li>Envie o PDF ao cliente e guarde uma cópia.</li></ol>
-<details><summary>Ver a lei</summary><blockquote>"...utilizará, obrigatoriamente e sem custos para o MEI, a Nota Fiscal de Serviço eletrônica (NFS-e) de padrão nacional"<br><small>Art. 106-A</small></blockquote></details></div><div class="c"><h2>📦 Venda de produto</h2>
+<details><summary>Ver a lei</summary><blockquote>"...utilizará, obrigatoriamente e sem custos para o MEI, a Nota Fiscal de Serviço eletrônica (NFS-e) de padrão nacional"<br><small>Art. 106-A</small></blockquote></details></div><div class="c"><h2>Venda de produto: Nota Fiscal Fácil</h2>
 <p>A resolução indica, <b>de preferência</b> e sem custo para o MEI, a Nota Fiscal Fácil (NFF). Regras do seu estado podem valer: confira com a Secretaria da Fazenda.</p>
+<ol><li>No <a data-ev="nff-portal" href="https://dfe-portal.svrs.rs.gov.br/Nff">portal da Nota Fiscal Fácil</a>, veja se o seu estado já liberou o MEI.</li>
+<li>Baixe o app grátis do governo: <a data-ev="nff-android" href="https://play.google.com/store/apps/details?id=br.gov.rs.procergs.nff">Android</a> ou <a data-ev="nff-ios" href="https://apps.apple.com/br/app/nota-fiscal-f%C3%A1cil-nff/id1531717982">iPhone</a>.</li>
+<li>Faça o primeiro acesso antes do primeiro cliente de janeiro.</li></ol>
 <details><summary>Ver a lei</summary><blockquote>"...utilizará, preferencialmente e sem custos para o MEI, o Regime Especial da Nota Fiscal Fácil - NFF"<br><small>Art. 106-B (também trata de transporte entre cidades e estados)</small></blockquote></details></div></noscript>
 <script>
 var r={};
@@ -98,7 +106,7 @@ document.querySelectorAll('[data-q] button').forEach(function(b){
   };
 });
 </script>
-<a class="zap" data-ev="whatsapp" href="https://wa.me/?text=MEI%3A%20a%20nota%20fiscal%20muda%20em%201%C2%BA%20de%20janeiro%20de%202027.%20Veja%20o%20que%20vale%20para%20voc%C3%AA%3A%20https%3A//anticodeantigravitclaudecode-netizen.github.io/precificamei/mei-nota-2027/" target="_blank" rel="noopener">📲 Mandar no WhatsApp para outro MEI</a>
+<a class="zap" data-ev="whatsapp" href="https://wa.me/?text=MEI%3A%20a%20nota%20fiscal%20muda%20em%201%C2%BA%20de%20janeiro%20de%202027.%20Veja%20o%20que%20vale%20para%20voc%C3%AA%3A%20https%3A//anticodeantigravitclaudecode-netizen.github.io/precificamei/mei-nota-2027/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Mandar no WhatsApp para outro MEI</a>
 <nav class="c sem-print"><b>Perguntas comuns</b><ul>
 <li><a href="./">Responder em 30 segundos</a></li>
 <li><a href="mei-precisa-emitir-nota-para-pessoa-fisica.html">MEI precisa emitir nota para pessoa física em 2027?</a></li>
